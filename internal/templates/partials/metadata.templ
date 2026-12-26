@@ -71,7 +71,7 @@ templ AssetMetadata(viewData common.ViewData, assetIndex int) {
 			@templ.Raw(AssetPeople(names))
 		}
 		if viewData.ShowAlbumName && len(viewData.Assets[assetIndex].ImmichAsset.AppearsIn) != 0 {
-			@albumIcon(templ.EscapeString(joinAlbumNames(viewData.Assets[assetIndex].ImmichAsset.AppearsIn)))
+			@albumIcon(templ.EscapeString(joinAlbumNames(viewData.Assets[assetIndex].ImmichAsset.AppearsIn, viewData.HideAlbumNames)))
 		}
 		if showDateTime {
 			@calendarIcon(AssetDateTime(viewData, assetIndex, false))
@@ -395,14 +395,20 @@ func getPersonAge(person immich.Person, addYearUnit bool, switchToYears int, ass
 //
 // Parameters:
 //   - albums: Slice of Album structs containing album information
+//   - hideAlbumNames: List of album names to leave out (case-insensitive)
 //
 // Returns:
-//   - string: Comma-separated list of album names
-func joinAlbumNames(albums immich.Albums) string {
-	albumNames := make([]string, len(albums))
+//   - string: Comma-separated list of album names, empty if all are hidden
+func joinAlbumNames(albums immich.Albums, hideAlbumNames []string) string {
+	albumNames := make([]string, 0, len(albums))
 
-	for i, album := range albums {
-		albumNames[i] = album.AlbumName
+	for _, album := range albums {
+		hidden := slices.ContainsFunc(hideAlbumNames, func(name string) bool {
+			return strings.EqualFold(strings.TrimSpace(name), strings.TrimSpace(album.AlbumName))
+		})
+		if !hidden {
+			albumNames = append(albumNames, album.AlbumName)
+		}
 	}
 
 	return strings.Join(albumNames, ", ")

@@ -109,6 +109,8 @@ show_animated_gifs: false
 show_image_rating: false
 show_owner: false # show the owner of the image
 show_album_name: false
+hide_album_names: # Album names that you want hidden, e.g. the album Kiosk shows
+  - "HIDDEN_ALBUM_NAME"
 show_person_name: false
 show_person_age: false
 show_image_time: false
