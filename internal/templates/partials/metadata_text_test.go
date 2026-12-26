@@ -1,6 +1,9 @@
 package partials
 
 import (
+	"bytes"
+	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -56,5 +59,47 @@ func TestAssetMetadataPlainText(t *testing.T) {
 
 	if empty := AssetMetadataPlainText(viewData, 3); empty != (AssetMetadataText{}) {
 		t.Errorf("out of range index = %+v, want empty", empty)
+	}
+}
+
+func TestHideAlbumNames(t *testing.T) {
+	tests := []struct {
+		name string
+		hide []string
+		want string
+	}{
+		{"nothing hidden", nil, "Kiosk, Crete 2026"},
+		{"one hidden", []string{"Kiosk"}, "Crete 2026"},
+		{"case and spaces are ignored", []string{" kIOSK "}, "Crete 2026"},
+		{"only whole names match", []string{"Crete"}, "Kiosk, Crete 2026"},
+		{"all hidden", []string{"Kiosk", "Crete 2026"}, ""},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			viewData := common.ViewData{
+				Config: *config.New(),
+				Assets: []common.ViewImageData{{ImmichAsset: immich.Asset{
+					AppearsIn: immich.Albums{{AlbumName: "Kiosk"}, {AlbumName: "Crete 2026"}},
+				}}},
+			}
+			viewData.ShowAlbumName = true
+			viewData.HideAlbumNames = tt.hide
+
+			if got := AssetMetadataPlainText(viewData, 0).Albums; got != tt.want {
+				t.Errorf("Albums = %q, want %q", got, tt.want)
+			}
+
+			var buf bytes.Buffer
+			if err := AssetMetadata(viewData, 0).Render(context.Background(), &buf); err != nil {
+				t.Fatalf("render: %v", err)
+			}
+			if tt.want != "" && !strings.Contains(buf.String(), tt.want) {
+				t.Errorf("%q not in %s", tt.want, buf.String())
+			}
+			if tt.want == "" && strings.Contains(buf.String(), "album") {
+				t.Errorf("album line rendered: %s", buf.String())
+			}
+		})
 	}
 }

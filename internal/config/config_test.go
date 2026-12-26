@@ -993,6 +993,7 @@ func TestCheckSchemaCaseInsensitive(t *testing.T) {
 		{name: "videos playback_start mixed case", key: "videos", value: map[string]any{"playback_start": " RandoM "}, want: true},
 		{name: "videos playback_start invalid", key: "videos", value: map[string]any{"playback_start": "middle"}, want: false},
 		{name: "deprecated show_videos", key: "show_videos", value: true, want: true},
+		{name: "hide_album_names list", key: "hide_album_names", value: []any{"Kiosk"}, want: true},
 		{name: "config_validation_level mixed case", key: "kiosk", value: map[string]any{"config_validation_level": "Warning"}, want: true},
 		{name: "config_validation_level invalid", key: "kiosk", value: map[string]any{"config_validation_level": "loud"}, want: false},
 	}
